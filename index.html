@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Architecture — Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #f0ece4;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: #1a1a1a;
+    padding: 20px;
+  }
+  @media print {
+    body { padding: 8px; font-size: 10px; }
+    .page-break { page-break-before: always; }
+  }
+  .sheet {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .sheet-header {
+    background: #1a1a1a;
+    color: #f0ece4;
+    padding: 18px 24px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sheet-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #f5c842;
+  }
+  .sheet-subtitle { color: #888; font-size: 0.82rem; margin-top: 4px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    background: rgba(245,200,66,0.15);
+    border: 1px solid rgba(245,200,66,0.3);
+    color: #f5c842;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-5 { grid-template-columns: repeat(5, 1fr); }
+
+  .box {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    border: 1.5px solid #e8e4dc;
+  }
+  .box-dark {
+    background: #1a1a1a;
+    color: #f0ece4;
+    border-color: #333;
+  }
+  .box-yellow { background: #fffbea; border-color: #f5c842; }
+  .box-blue { background: #edf4ff; border-color: #4a90d9; }
+  .box-green { background: #edfff5; border-color: #3cb371; }
+  .box-pink { background: #fff0f5; border-color: #e0508c; }
+  .box-purple { background: #f5f0ff; border-color: #8b5cf6; }
+  .box-orange { background: #fff7ed; border-color: #f97316; }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid currentColor;
+  }
+  .box-dark h2 { color: #666; border-color: #444; }
+  .box-yellow h2 { color: #c8960a; border-color: #f5c842; }
+  .box-blue h2 { color: #2563a8; border-color: #4a90d9; }
+  .box-green h2 { color: #1a7a45; border-color: #3cb371; }
+  .box-pink h2 { color: #a0285e; border-color: #e0508c; }
+  .box-purple h2 { color: #5b21b6; border-color: #8b5cf6; }
+  .box-orange h2 { color: #c2410c; border-color: #f97316; }
+
+  .mnemonic-big {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: #f5c842;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .mnemonic-phrase {
+    font-style: italic;
+    color: #aaa;
+    font-size: 0.78rem;
+    margin-bottom: 8px;
+  }
+  .mnemonic-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .mnemonic-chip {
+    background: rgba(245,200,66,0.12);
+    border: 1px solid rgba(245,200,66,0.35);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    color: #f0ece4;
+  }
+  .mnemonic-chip strong { color: #f5c842; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 5px 7px;
+    border-bottom: 1.5px solid #e8e4dc;
+    color: #888;
+  }
+  td {
+    padding: 5px 7px;
+    border-bottom: 1px solid #f0ece4;
+    font-size: 0.8rem;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  .box-dark th { color: #666; border-color: #333; }
+  .box-dark td { border-color: #262626; color: #d0ccc4; }
+  tr:last-child td { border-bottom: none; }
+
+  code {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    background: #f5f0e8;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #c2410c;
+  }
+  .box-dark code { background: #2a2a2a; color: #f5c842; }
+
+  ul { padding-left: 14px; }
+  li { margin-bottom: 3px; font-size: 0.8rem; line-height: 1.4; }
+  li::marker { color: inherit; }
+
+  .tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    margin: 2px;
+  }
+
+  .sym { font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+  .big-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .flow-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .flow-box {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  .arrow { color: #f5c842; font-size: 1rem; }
+
+  /* Embedded mini-SVGs */
+  .svg-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .svg-item { text-align: center; }
+  .svg-label { font-size: 0.68rem; color: #888; margin-top: 4px; }
+  .divider { grid-column: 1/-1; height: 1px; background: #e8e4dc; border: none; margin: 0; }
+
+  .view-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- HEADER -->
+  <div class="sheet-header">
+    <div>
+      <div class="sheet-title">Software Architecture</div>
+      <div class="sheet-subtitle">Complete Cheat Sheet · S5 Lecture · UML + Mnemonics + Diagrams</div>
+    </div>
+    <div class="badges">
+      <span class="badge">MAE</span>
+      <span class="badge">LDPPS</span>
+      <span class="badge">4+1 Views</span>
+      <span class="badge">UML</span>
+    </div>
+  </div>
+
+  <!-- ROW 1: 3 columns -->
+  <div class="grid">
+
+    <!-- Definition box -->
+    <div class="box box-dark">
+      <h2>What is Software Architecture?</h2>
+      <p style="font-size:0.82rem; line-height:1.5; color:#d0ccc4; margin-bottom:10px">
+        The set of <strong style="color:#f5c842">high-level decisions</strong> that determine the <strong style="color:#f5c842">structure</strong> of the software — its parts and their relationships.
+      </p>
+      <table>
+        <tr><th>Arch. vs Design</th></tr>
+        <tr><td><strong style="color:#f5c842">Architecture</strong> → non-functional requirements + decomposition</td></tr>
+        <tr><td><strong style="color:#6ee7b7">Design</strong> → implementing functional requirements</td></tr>
+      </table>
+      <p style="font-size:0.76rem; color:#888; margin-top:8px">⚠ Architecture is NOT a phase — it exists at any development stage.</p>
+    </div>
+
+    <!-- MAE Mnemonic -->
+    <div class="box box-dark">
+      <h2>System Decomposition — MAE</h2>
+      <div class="mnemonic-big">M · A · E</div>
+      <div class="mnemonic-phrase">"Make Amazing Engines"</div>
+      <div class="mnemonic-row">
+        <span class="mnemonic-chip"><strong>M</strong>odularity</span>
+        <span class="mnemonic-chip"><strong>A</strong>bstraction</span>
+        <span class="mnemonic-chip"><strong>E</strong>ncapsulation</span>
+      </div>
+      <table style="margin-top:10px">
+        <tr><td><strong style="color:#f5c842">Modularity</strong></td><td style="color:#d0ccc4">Divide &amp; conquer — small problems easier</td></tr>
+        <tr><td><strong style="color:#6ee7b7">Abstraction</strong></td><td style="color:#d0ccc4">Don't reinvent the wheel — reuse</td></tr>
+        <tr><td><strong style="color:#93c5fd">Encapsulation</strong></td><td style="color:#d0ccc4">Separate concerns — decouple parts</td></tr>
+      </table>
+    </div>
+
+    <!-- Key Decisions -->
+    <div class="box box-yellow">
+      <h2>Key Architectural Decisions — SCC</h2>
+      <div style="font-family:'Space Mono',monospace; font-size:1.4rem; font-weight:700; letter-spacing:6px; color:#c8960a; margin-bottom:4px">S · C · C</div>
+      <div style="font-style:italic; color:#a07820; font-size:0.76rem; margin-bottom:8px">"Smart Choices Create" great architecture</div>
+      <table>
+        <tr><td><strong>System Decomposition</strong></td><td>Break system into parts; how parts interact</td></tr>
+        <tr><td><strong>Cross-cutting Concerns</strong></td><td>Non-functional requirements; usually a trade-off</td></tr>
+        <tr><td><strong>Conceptual Integrity</strong></td><td>Does the system make sense as a whole?</td></tr>
+      </table>
+      <p style="font-size:0.75rem; margin-top:8px; color:#888">Trade-off factors: business priorities · resources · tech trends · security · scalability · backward compat.</p>
+    </div>
+  </div>
+
+  <!-- ROW 2: 4+1 Views full width -->
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr; margin-bottom:12px">
+
+    <div class="box box-green">
+      <h2>🔷 Logical View</h2>
+      <p style="font-size:0.8rem;margin-bottom:6px">Functionality for <strong>end users</strong>. Decomposes into classes/objects.</p>
+      <ul>
+        <li><strong>Class Diagram</strong> — static</li>
+        <li><strong>State Diagram</strong> — dynamic object lifecycle</li>
+      </ul>
+    </div>
+
+    <div class="box box-blue">
+      <h2>🔧 Dev View</h2>
+      <p style="font-size:0.8rem;margin-bottom:6px"><strong>Programmer's</strong> perspective. Modules and components.</p>
+      <ul>
+        <li><strong>Component Diagram</strong></li>
+      </ul>
+    </div>
+
+    <div class="box box-pink">
+      <h2>⚙️ Process View</h2>
+      <p style="font-size:0.8rem;margin-bottom:6px"><strong>Runtime behaviour</strong>. Dynamic processes.</p>
+      <ul>
+        <li><strong>Activity Diagram</strong> — workflow</li>
+        <li><strong>Sequence Diagram</strong> — time interactions</li>
+      </ul>
+    </div>
+
+    <div class="box box-purple">
+      <h2>🖥️ Physical View</h2>
+      <p style="font-size:0.8rem;margin-bottom:6px"><strong>Hardware distribution</strong>. System engineer view.</p>
+      <ul>
+        <li><strong>Deployment Diagram</strong></li>
+      </ul>
+    </div>
+
+    <div class="box box-orange">
+      <h2>🎭 Scenarios (+1)</h2>
+      <p style="font-size:0.8rem;margin-bottom:6px">Ties all views together via <strong>use cases</strong>.</p>
+      <ul>
+        <li><strong>Use Case Diagram</strong></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- BIG MNEMONIC + HIERARCHY -->
+  <div class="grid grid-2" style="margin-bottom:12px">
+
+    <div class="box box-dark">
+      <h2>Master Mnemonic — 4+1 Views</h2>
+      <div class="mnemonic-big" style="font-size:1.3rem; letter-spacing:6px">L · D · P · P · S</div>
+      <div class="mnemonic-phrase">"Lazy Dogs Play Past Sundown"</div>
+      <div class="mnemonic-row">
+        <span class="mnemonic-chip"><strong>L</strong>ogical</span>
+        <span class="mnemonic-chip"><strong>D</strong>evelopment</span>
+        <span class="mnemonic-chip"><strong>P</strong>rocess</span>
+        <span class="mnemonic-chip"><strong>P</strong>hysical</span>
+        <span class="mnemonic-chip"><strong>S</strong>cenarios</span>
+      </div>
+      <p style="color:#888; font-size:0.74rem; margin-top:8px">Developed by <strong style="color:#f5c842">Philippe Kruchten</strong>. Each view serves different stakeholders. Views are different "blueprints" of the same system.</p>
+    </div>
+
+    <div class="box box-dark">
+      <h2>Software Hierarchy — Smallest to Largest</h2>
+      <div class="mnemonic-big" style="font-size:1rem; letter-spacing:4px">D · A · O · M · C · S · SS</div>
+      <div class="mnemonic-phrase">"Darn Algorithms Often Make Complex Systems Soar"</div>
+      <div class="flow-row">
+        <div class="flow-box">Data</div><span class="arrow">→</span>
+        <div class="flow-box">Algorithm</div><span class="arrow">→</span>
+        <div class="flow-box">Object</div><span class="arrow">→</span>
+        <div class="flow-box">Module</div><span class="arrow">→</span>
+        <div class="flow-box">Component</div><span class="arrow">→</span>
+        <div class="flow-box">System</div><span class="arrow">→</span>
+        <div class="flow-box">Sys of Sys</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UML DIAGRAM REFERENCE -->
+  <div class="grid grid-2" style="margin-bottom:12px">
+
+    <!-- Class Diagram notation -->
+    <div class="box">
+      <h2>Class Diagram — Notation</h2>
+      <div style="display:flex; gap:14px">
+        <div style="flex:1">
+          <table>
+            <tr><th>Symbol</th><th>Visibility</th></tr>
+            <tr><td><code>+</code></td><td>Public</td></tr>
+            <tr><td><code>-</code></td><td>Private</td></tr>
+            <tr><td><code>#</code></td><td>Protected</td></tr>
+            <tr><td><code>~</code></td><td>Package</td></tr>
+            <tr><td><code>/</code></td><td>Derived</td></tr>
+          </table>
+        </div>
+        <div style="flex:1">
+          <table>
+            <tr><th>Arrow Type</th><th>Meaning</th></tr>
+            <tr><td>→ (solid)</td><td>Association</td></tr>
+            <tr><td>▷ (hollow tri)</td><td>Inheritance</td></tr>
+            <tr><td>- - ▷</td><td>Realization</td></tr>
+            <tr><td>- - →</td><td>Dependency</td></tr>
+            <tr><td>◇→</td><td>Aggregation</td></tr>
+            <tr><td>◆→</td><td>Composition</td></tr>
+          </table>
+        </div>
+      </div>
+      <!-- Mini class diagram SVG -->
+      <svg width="280" height="100" viewBox="0 0 280 100" xmlns="http://www.w3.org/2000/svg" style="margin-top:8px; display:block">
+        <defs>
+          <marker id="cs-arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0,8 3,0 6" fill="#555"/>
+          </marker>
+          <marker id="cs-inh" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+            <polygon points="0 0,10 4,0 8" fill="white" stroke="#555" stroke-width="1.5"/>
+          </marker>
+        </defs>
+        <!-- Base class -->
+        <rect x="10" y="10" width="80" height="60" rx="3" fill="#1565c0" stroke="#1e88e5"/>
+        <rect x="10" y="10" width="80" height="22" rx="3" fill="#1e88e5"/>
+        <text x="50" y="26" text-anchor="middle" fill="white" font-size="10" font-weight="700">Vehicle</text>
+        <text x="18" y="45" fill="#b3d9ff" font-size="9">- speed : Int</text>
+        <text x="18" y="58" fill="#b3d9ff" font-size="9">+ move() : void</text>
+        <!-- Child classes -->
+        <rect x="110" y="10" width="70" height="44" rx="3" fill="#1b5e20" stroke="#43a047"/>
+        <rect x="110" y="10" width="70" height="22" rx="3" fill="#43a047"/>
+        <text x="145" y="26" text-anchor="middle" fill="white" font-size="10" font-weight="700">Car</text>
+        <text x="118" y="45" fill="#b9f6ca" font-size="9">+ drive()</text>
+        <rect x="195" y="10" width="75" height="44" rx="3" fill="#4a148c" stroke="#7b1fa2"/>
+        <rect x="195" y="10" width="75" height="22" rx="3" fill="#7b1fa2"/>
+        <text x="232" y="26" text-anchor="middle" fill="white" font-size="10" font-weight="700">Bicycle</text>
+        <text x="203" y="45" fill="#e1bee7" font-size="9">+ pedal()</text>
+        <!-- Inheritance lines -->
+        <line x1="90" y1="32" x2="110" y2="32" stroke="#555" stroke-width="1.5" marker-end="url(#cs-inh)"/>
+        <line x1="90" y1="32" x2="180" y2="32" stroke="#555" stroke-width="1.5"/>
+        <line x1="180" y1="32" x2="195" y2="32" stroke="#555" stroke-width="1.5" marker-end="url(#cs-inh)"/>
+        <text x="10" y="90" fill="#888" font-size="9">Hollow triangle = Inheritance</text>
+      </svg>
+    </div>
+
+    <!-- State Diagram notation -->
+    <div class="box">
+      <h2>State Diagram — Notation</h2>
+      <table style="margin-bottom:8px">
+        <tr><th>Symbol</th><th>Meaning</th></tr>
+        <tr><td>● Filled circle</td><td>Initial state</td></tr>
+        <tr><td>□ Rectangle</td><td>State</td></tr>
+        <tr><td>→ Arrow + label</td><td>Transition</td></tr>
+        <tr><td>◆ Diamond</td><td>Choice/Decision</td></tr>
+        <tr><td>⊙ Circle-in-circle</td><td>Termination</td></tr>
+        <tr><td>═══ Thick bar</td><td>Fork/Join (parallel)</td></tr>
+        <tr><td>H inside circle</td><td>History state</td></tr>
+      </table>
+      <div style="background:#f5f5f5; border-radius:6px; padding:8px; font-size:0.78rem;">
+        <strong>Transition label format:</strong><br>
+        <code>Trigger [Guard] / Effect</code><br>
+        <span style="color:#555">e.g. <code>pinEntered [valid] / grantAccess</code></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENT + SEQUENCE + DEPLOYMENT + USE CASE -->
+  <div class="grid" style="grid-template-columns: 1fr 1fr 1fr 1fr; margin-bottom:12px">
+
+    <div class="box box-blue">
+      <h2>Component Diagram</h2>
+      <table>
+        <tr><th>Symbol</th><th>Meaning</th></tr>
+        <tr><td>⊞ Rect</td><td>Component</td></tr>
+        <tr><td>□ on border</td><td>Port</td></tr>
+        <tr><td>○— Ball</td><td>Provided interface</td></tr>
+        <tr><td>⌒ Socket</td><td>Required interface</td></tr>
+        <tr><td>Ball+Socket</td><td>Assembly connector</td></tr>
+      </table>
+      <!-- Mini SVG -->
+      <svg width="160" height="70" viewBox="0 0 160 70" xmlns="http://www.w3.org/2000/svg" style="margin-top:6px;display:block">
+        <rect x="10" y="10" width="55" height="45" rx="4" fill="#e3f2fd" stroke="#1e88e5" stroke-width="1.5"/>
+        <text x="37" y="28" text-anchor="middle" fill="#1565c0" font-size="8">&lt;&lt;comp&gt;&gt;</text>
+        <text x="37" y="40" text-anchor="middle" fill="#1565c0" font-size="9" font-weight="700">OrderSvc</text>
+        <rect x="60" y="28" width="8" height="8" fill="white" stroke="#1e88e5" stroke-width="1.5"/>
+        <circle cx="78" cy="32" r="6" fill="white" stroke="#1e88e5" stroke-width="1.5"/>
+        <line x1="65" y1="32" x2="72" y2="32" stroke="#555" stroke-width="1.5"/>
+        <line x1="78" y1="32" x2="95" y2="32" stroke="#555" stroke-width="1.5"/>
+        <path d="M95,26 Q108,32 95,38" stroke="#1e88e5" stroke-width="1.5" fill="none"/>
+        <rect x="95" y="28" width="8" height="8" fill="white" stroke="#43a047" stroke-width="1.5"/>
+        <rect x="105" y="10" width="50" height="45" rx="4" fill="#e8f5e9" stroke="#43a047" stroke-width="1.5"/>
+        <text x="130" y="28" text-anchor="middle" fill="#1b5e20" font-size="8">&lt;&lt;comp&gt;&gt;</text>
+        <text x="130" y="40" text-anchor="middle" fill="#1b5e20" font-size="9" font-weight="700">PaymentSvc</text>
+        <text x="5" y="65" fill="#888" font-size="7">Ball=provided  Socket=required</text>
+      </svg>
+    </div>
+
+    <div class="box box-pink">
+      <h2>Sequence Diagram</h2>
+      <table>
+        <tr><th>Symbol</th><th>Meaning</th></tr>
+        <tr><td>□ Box</td><td>Object/Component</td></tr>
+        <tr><td>☺ Stick fig</td><td>External actor</td></tr>
+        <tr><td>-- vertical</td><td>Lifeline</td></tr>
+        <tr><td>│ rect</td><td>Active process</td></tr>
+        <tr><td>→ solid</td><td>Method call</td></tr>
+        <tr><td>--→ dashed</td><td>Return value</td></tr>
+        <tr><td>[loop] box</td><td>Iteration</td></tr>
+      </table>
+    </div>
+
+    <div class="box box-purple">
+      <h2>Deployment Diagram</h2>
+      <table>
+        <tr><th>Symbol</th><th>Meaning</th></tr>
+        <tr><td>3D box</td><td>Node (device)</td></tr>
+        <tr><td>Rect inside</td><td>Artifact (software)</td></tr>
+        <tr><td>EEN box</td><td>Software environment</td></tr>
+        <tr><td>Line</td><td>Communication link</td></tr>
+      </table>
+      <div style="background:#f0ebff; border-radius:5px; padding:6px; margin-top:8px; font-size:0.75rem;">
+        <strong>2 Node types:</strong><br>
+        <span style="color:#5b21b6">Device</span> = physical hardware<br>
+        <span style="color:#5b21b6">EEN</span> = software env (OS, server, browser)
+      </div>
+    </div>
+
+    <div class="box box-orange">
+      <h2>Use Case Diagram</h2>
+      <table>
+        <tr><th>Symbol</th><th>Meaning</th></tr>
+        <tr><td>☺ Stick fig</td><td>Actor</td></tr>
+        <tr><td>○ Oval</td><td>Use case</td></tr>
+        <tr><td>□ Rectangle</td><td>System boundary</td></tr>
+        <tr><td>— solid line</td><td>Association</td></tr>
+        <tr><td>--&gt; «include»</td><td>Always runs</td></tr>
+        <tr><td>--&gt; «extend»</td><td>Optional</td></tr>
+        <tr><td>▷ hollow</td><td>Generalization</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW: Architectural Styles + Quick Reference -->
+  <div class="grid grid-2">
+
+    <div class="box box-dark">
+      <h2>Architectural Styles — Common Patterns</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px">
+        <span style="background:#1e3a5f; color:#6ea8fe; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Monolithic</span>
+        <span style="background:#1e3a2f; color:#6fcf97; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Client-Server</span>
+        <span style="background:#3a1e3a; color:#ce93d8; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Peer-to-Peer</span>
+        <span style="background:#3a2e1e; color:#ffb74d; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Multi-Tier</span>
+        <span style="background:#1e3a5f; color:#6ea8fe; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Pipe &amp; Filter</span>
+        <span style="background:#1e3a2f; color:#6fcf97; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Event-Driven</span>
+        <span style="background:#3a1e3a; color:#ce93d8; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Microservices</span>
+        <span style="background:#3a2e1e; color:#ffb74d; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">REST</span>
+        <span style="background:#1e3a5f; color:#6ea8fe; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Service-Oriented</span>
+        <span style="background:#1e3a2f; color:#6fcf97; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Microkernel</span>
+        <span style="background:#3a1e3a; color:#ce93d8; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Database-Centric</span>
+        <span style="background:#3a2e1e; color:#ffb74d; padding:3px 9px; border-radius:12px; font-size:0.73rem; font-weight:600">Space-Based</span>
+      </div>
+      <p style="font-size:0.75rem; color:#888">An architectural style is a <strong style="color:#f5c842">general, reusable solution</strong> to a commonly occurring problem — like design patterns but at the architecture level.</p>
+    </div>
+
+    <div class="box box-yellow">
+      <h2>Quick Reference — View to Diagram Mapping</h2>
+      <table>
+        <tr>
+          <th>View</th>
+          <th>Stakeholder</th>
+          <th>UML Diagram(s)</th>
+        </tr>
+        <tr>
+          <td><strong>Logical</strong></td>
+          <td>End users / analysts</td>
+          <td>Class Diagram, State Diagram</td>
+        </tr>
+        <tr>
+          <td><strong>Development</strong></td>
+          <td>Programmers</td>
+          <td>Component Diagram</td>
+        </tr>
+        <tr>
+          <td><strong>Process</strong></td>
+          <td>System integrators</td>
+          <td>Activity Diagram, Sequence Diagram</td>
+        </tr>
+        <tr>
+          <td><strong>Physical</strong></td>
+          <td>System engineers</td>
+          <td>Deployment Diagram</td>
+        </tr>
+        <tr>
+          <td><strong>Scenarios (+1)</strong></td>
+          <td>All stakeholders</td>
+          <td>Use Case Diagram</td>
+        </tr>
+      </table>
+      <div style="background:#fffbea; border:1px solid #f5c842; border-radius:6px; padding:7px; margin-top:8px; font-size:0.76rem;">
+        <strong>Remember:</strong> Views are like building blueprints — plumbing, wiring, structure — each for a different reader.
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center; margin-top:14px; color:#aaa; font-size:0.72rem;">
+    Software Architecture Cheat Sheet · S5 Lecture · Philippe Kruchten 4+1 Model · Print-friendly
+  </div>
+
+</div>
+</body>
+</html>
